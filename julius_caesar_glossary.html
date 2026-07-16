@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Julius Caesar Personality Glossary</title>
+
+  <!-- Bootstrap CDN -->
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+  >
+
+  <style>
+    body {
+      background: #f5f7fa;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #212529, #495057);
+      color: white;
+      border-radius: 0 0 1rem 1rem;
+    }
+
+    .glossary-card {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .glossary-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .08);
+    }
+
+    details summary {
+      cursor: pointer;
+      font-weight: 600;
+      padding: 1rem;
+      list-style-position: inside;
+    }
+
+    details[open] summary {
+      border-bottom: 1px solid #dee2e6;
+    }
+
+    .term-category {
+      font-size: .75rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+    }
+
+    .no-results {
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <header class="hero py-5 mb-4">
+    <div class="container">
+      <h1 class="display-5 fw-bold">Julius Caesar Glossary</h1>
+      <p class="lead mb-0">
+        Year 12 Ancient History • Personality Study
+      </p>
+    </div>
+  </header>
+
+  <main class="container pb-5">
+    <section class="card shadow-sm border-0 mb-4">
+      <div class="card-body">
+        <form id="searchForm" class="row g-2" role="search">
+          <div class="col-md-10">
+            <label for="searchInput" class="visually-hidden">
+              Search glossary
+            </label>
+            <input
+              type="search"
+              id="searchInput"
+              class="form-control form-control-lg"
+              placeholder="Search for a term, concept or person..."
+              autocomplete="off"
+            >
+          </div>
+
+          <div class="col-md-2 d-grid">
+            <button type="submit" class="btn btn-dark btn-lg">
+              Search
+            </button>
+          </div>
+        </form>
+
+        <div class="d-flex justify-content-between align-items-center mt-3">
+          <small class="text-muted">
+            <span id="resultCount"></span>
+          </small>
+
+          <button
+            type="button"
+            id="clearButton"
+            class="btn btn-outline-secondary btn-sm"
+          >
+            Clear search
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="glossaryList" class="row g-3">
+      <!-- Terms are inserted by JavaScript -->
+    </section>
+
+    <div id="noResults" class="no-results text-center py-5">
+      <h2 class="h4">No glossary terms found</h2>
+      <p class="text-muted">
+        Try searching for a different term, person or concept.
+      </p>
+    </div>
+  </main>
+
+  <script>
+    const glossaryTerms = [
+      {
+        term: "Ancient source",
+        category: "Sources",
+        definition:
+          "A source produced in the ancient period being studied. Ancient sources may provide evidence about Julius Caesar, but their usefulness and reliability must be evaluated in relation to their purpose, context, perspective and limitations."
+      },
+      {
+        term: "Archaeological source",
+        category: "Sources",
+        definition:
+          "Material evidence from the past, such as coins, buildings and other physical remains. Archaeological sources can provide evidence independent of written accounts and may help confirm, challenge or add to literary evidence."
+      },
+      {
+        term: "Caesar's Commentarii",
+        category: "Sources",
+        definition:
+          "Caesar's own accounts of the Gallic Wars and the Civil War. They are important primary sources for Caesar's self-depiction and possible motivations, but must be evaluated carefully because Caesar selected and presented information to shape his image and justify his actions."
+      },
+      {
+        term: "Cicero",
+        category: "Sources and relationships",
+        definition:
+          "A Roman politician, orator and writer who knew Caesar. Cicero's writings are valuable evidence for contemporary attitudes and political perspectives, although his own political views, relationships and changing opinions affect the reliability and usefulness of his evidence."
+      },
+      {
+        term: "Sallust",
+        category: "Sources",
+        definition:
+          "A Roman historian whose writings provide evidence about late Republican politics and the social and political problems of Rome. His interpretations are useful but must be considered in relation to his historical purpose and perspective."
+      },
+      {
+        term: "Plutarch",
+        category: "Sources",
+        definition:
+          "A Greek author who wrote a biography of Caesar in Parallel Lives. Plutarch is a later source and often focused on character and moral qualities, making his work useful for studying depictions of Caesar but requiring evaluation of chronology, purpose and perspective."
+      },
+      {
+        term: "Appian",
+        category: "Sources",
+        definition:
+          "A Greek-speaking Roman historian who wrote about Roman civil wars. Appian provides later evidence about Caesar and the political conflicts of the late Republic, but his distance from the events must be considered when evaluating reliability."
+      },
+      {
+        term: "Suetonius",
+        category: "Sources",
+        definition:
+          "A Roman biographer who wrote The Twelve Caesars. His biography of Caesar includes information about Caesar's life, actions and character. It is useful for studying later judgments and depictions, but anecdotes and biographical selection must be critically evaluated."
+      },
+      {
+        term: "Cassius Dio",
+        category: "Sources",
+        definition:
+          "A Roman historian who wrote a later history of Rome. His account provides evidence about Caesar's career and the political events of the late Republic, but his later date and historical perspective affect the evaluation of his evidence."
+      },
+      {
+        term: "Modern source",
+        category: "Sources",
+        definition:
+          "A source produced after the ancient period, such as a modern historian's book, article, documentary or film. Modern sources may offer interpretations of Caesar but should be evaluated for evidence, methodology, perspective and purpose."
+      },
+      {
+        term: "Literary source",
+        category: "Sources",
+        definition:
+          "A written source, such as a historical account, biography, speech or political text. Literary sources can reveal perspectives and ideas but may be shaped by authorial purpose, audience and genre."
+      },
+      {
+        term: "Non-literary source",
+        category: "Sources",
+        definition:
+          "Evidence that is not primarily a literary text, such as coins, inscriptions or architecture. Non-literary evidence can provide information about political messaging, status and public representation."
+      },
+      {
+        term: "Coinage",
+        category: "Sources and depictions",
+        definition:
+          "Coins produced by or associated with a political authority. Caesar's coinage is useful evidence for his public image and the development of personal power, including the increasing prominence of his own image and titles."
+      },
+      {
+        term: "Reliability",
+        category: "Historical skills",
+        definition:
+          "The extent to which a source can be trusted to provide accurate or credible evidence for a particular historical question. Reliability is judged using factors such as provenance, context, purpose, perspective and corroboration."
+      },
+      {
+        term: "Usefulness",
+        category: "Historical skills",
+        definition:
+          "The value of a source for answering a particular historical question. A source may be useful even if it is not completely reliable, because it may reveal the author's perspective, purpose or the attitudes of a particular group."
+      },
+      {
+        term: "Roman Republic",
+        category: "Power and authority",
+        definition:
+          "The Roman political system that existed before the establishment of the Empire. During Caesar's career, the Republic was characterised by competing institutions, political factions, powerful generals and increasing political instability."
+      },
+      {
+        term: "Res publica",
+        category: "Power and authority",
+        definition:
+          "Literally, 'public matter' or 'public affair'. The term refers to the Roman state or commonwealth and was connected to ideas about the political community and the traditional Republican system."
+      },
+      {
+        term: "Social classes",
+        category: "Power and authority",
+        definition:
+          "The social divisions within Roman society. Status, wealth, family background and political connections influenced a person's opportunities and power, helping shape Caesar's rise to prominence."
+      },
+      {
+        term: "Magistracies",
+        category: "Power and authority",
+        definition:
+          "Public offices held by Roman officials. Caesar's progression through offices was important in his gradual acquisition of political authority and personal power."
+      },
+      {
+        term: "Senate",
+        category: "Power and authority",
+        definition:
+          "A major Roman political body dominated by elite senators. The Senate played an important role in governing the Republic and was central to conflicts between Caesar and sections of the Roman political elite."
+      },
+      {
+        term: "Cursus honorum",
+        category: "Power and authority",
+        definition:
+          "The traditional sequence of Roman political offices. Caesar's advancement through the cursus honorum helped establish his political career and status."
+      },
+      {
+        term: "Political factions",
+        category: "Power and authority",
+        definition:
+          "Groups of Roman politicians with shared interests, alliances or political goals. The terms optimates and populares are useful for analysing political strategies and conflicts, although they should not be treated as fixed political parties in the modern sense."
+      },
+      {
+        term: "Marian-Sullan civil war",
+        category: "Power and authority",
+        definition:
+          "The conflict between the supporters of Marius and Sulla that contributed to political and social unrest in the late Roman Republic. Caesar's family connections to Marius and the experience of Sulla's dictatorship influenced his early circumstances."
+      },
+      {
+        term: "Wealth as political power",
+        category: "Power and authority",
+        definition:
+          "The use of financial resources to gain influence, support political activity and build relationships. Wealth was an important factor in the political power of Roman leaders, including Caesar."
+      },
+      {
+        term: "Military generals",
+        category: "Power and authority",
+        definition:
+          "Roman commanders who could gain substantial political influence through military success and the loyalty of their armies. Caesar's military achievements and relationship with his soldiers were central to his rise in personal power."
+      },
+      {
+        term: "Gens Julia",
+        category: "Caesar's background",
+        definition:
+          "The Julian family clan to which Caesar belonged. The gens Julia claimed descent from the goddess Venus through Aeneas, contributing to Caesar's prestigious family background and the importance of ancestry in his public image."
+      },
+      {
+        term: "Julii-Marian connections",
+        category: "Caesar's background",
+        definition:
+          "Caesar's family and political connections to Gaius Marius and the Marian faction. These connections shaped the political risks and opportunities he faced during his early life."
+      },
+      {
+        term: "Pardon by Sulla",
+        category: "Caesar's early life",
+        definition:
+          "Sulla initially ordered Caesar to divorce Cornelia and later regarded Caesar as a potential threat because of his Marian connections. Caesar eventually avoided execution and was allowed to live, an important event in his early development."
+      },
+      {
+        term: "Political office",
+        category: "Rise to prominence",
+        definition:
+          "A public position in the Roman political system. Caesar used offices and the opportunities they provided to build political influence, establish relationships and acquire increasing personal power."
+      },
+      {
+        term: "Education",
+        category: "Early development",
+        definition:
+          "The training and learning that shaped Caesar's skills and abilities. His education, including rhetoric and public speaking, helped prepare him for political life and public persuasion."
+      },
+      {
+        term: "Personal power",
+        category: "Power and authority",
+        definition:
+          "Influence and authority concentrated in an individual rather than being exercised solely through traditional institutions. Caesar gradually acquired personal power through political office, alliances, military success and popular support."
+      },
+      {
+        term: "Self-depiction",
+        category: "Depictions",
+        definition:
+          "The way an individual presents themselves to an audience. Caesar's Commentarii provide evidence of his self-depiction as a capable commander and leader, while also reflecting his purpose in writing."
+      },
+      {
+        term: "Political ambition",
+        category: "Motivations",
+        definition:
+          "The desire to gain political influence, office and authority. Political ambition is one possible motivation for Caesar's actions and should be considered alongside other possible motivations."
+      },
+      {
+        term: "Legacy",
+        category: "Motivations",
+        definition:
+          "The reputation and historical impact an individual seeks to create or leaves behind. Caesar's actions and public image can be analysed in relation to possible concerns about personal legacy."
+      },
+      {
+        term: "Military glory",
+        category: "Motivations",
+        definition:
+          "Prestige and honour gained through military success. Military glory was an important source of status and political influence in Roman society."
+      },
+      {
+        term: "Political reform",
+        category: "Motivations and methods",
+        definition:
+          "Changes to political systems, laws or administration. Caesar's reforms can be analysed as possible attempts to address problems in Roman society or as methods of consolidating power."
+      },
+      {
+        term: "Political alliances",
+        category: "Methods",
+        definition:
+          "Relationships formed to build influence and achieve political goals. Caesar used alliances with influential individuals and groups as part of his rise to prominence."
+      },
+      {
+        term: "Military expansion",
+        category: "Methods",
+        definition:
+          "The extension of Roman control through military campaigns. Caesar's military expansion, especially during the Gallic Wars, increased his wealth, reputation and military power."
+      },
+      {
+        term: "Gaining loyalty",
+        category: "Methods",
+        definition:
+          "Building personal support from individuals or groups. Caesar developed strong loyalty among many soldiers, which increased his political and military influence."
+      },
+      {
+        term: "Lex Julia Agraria",
+        category: "Reforms",
+        definition:
+          "A law associated with Caesar's agrarian policies. It is relevant to analysing Caesar's social and economic reforms and the ways he used legislation to achieve political aims."
+      },
+      {
+        term: "Lex Julia de Repetundis",
+        category: "Reforms",
+        definition:
+          "A law associated with Caesar's reforms concerning the abuse of provincial power and extortion. It is relevant to evaluating Caesar's social and political reforms."
+      },
+      {
+        term: "Propaganda",
+        category: "Methods and depictions",
+        definition:
+          "Communication designed to influence attitudes or shape public opinion. Caesar's writings, public image and political representation can be analysed for persuasive messages and possible propagandistic purposes."
+      },
+      {
+        term: "Roman people",
+        category: "Relationships",
+        definition:
+          "The wider Roman population and an important audience for Caesar's political actions and public image. Caesar sought popular support through political strategies, reforms and public presentation."
+      },
+      {
+        term: "Army",
+        category: "Relationships",
+        definition:
+          "The military forces commanded by Caesar. The loyalty of his army was a major source of his power and became particularly significant during the Civil War."
+      },
+      {
+        term: "Optimates",
+        category: "Political groups",
+        definition:
+          "A modern scholarly term commonly used for Roman politicians associated with defending the authority and traditional influence of the Senate and elite. Caesar's conflicts with many members of this group are important to understanding late Republican politics."
+      },
+      {
+        term: "Populares",
+        category: "Political groups",
+        definition:
+          "A modern scholarly term used for Roman politicians who pursued political strategies involving popular assemblies or popular support. Caesar's political methods are often analysed in relation to the populares."
+      },
+      {
+        term: "Pompey",
+        category: "Relationships",
+        definition:
+          "A powerful Roman general and politician. Caesar's relationship with Pompey developed from political alliance to rivalry and conflict, making Pompey central to understanding Caesar's rise and the Civil War."
+      },
+      {
+        term: "Crassus",
+        category: "Relationships",
+        definition:
+          "A wealthy Roman politician and one of the members of the First Triumvirate. Crassus provided Caesar with an important political alliance and demonstrates the importance of wealth and political connections."
+      },
+      {
+        term: "Brutus",
+        category: "Relationships",
+        definition:
+          "A Roman senator and one of the conspirators involved in Caesar's assassination. Brutus's actions are important for analysing the motives of the conspirators and later judgments of Caesar."
+      },
+      {
+        term: "Mark Antony",
+        category: "Relationships",
+        definition:
+          "A Roman politician and military commander who was an ally of Caesar. Antony played a significant role in the immediate aftermath of Caesar's death and the political consequences that followed."
+      },
+      {
+        term: "Julia",
+        category: "Relationships",
+        definition:
+          "Caesar's daughter, who married Pompey. Her marriage helped strengthen the relationship between Caesar and Pompey and demonstrates how family relationships could support political alliances."
+      },
+      {
+        term: "Cleopatra VII",
+        category: "Relationships",
+        definition:
+          "The queen of Ptolemaic Egypt who had a relationship with Caesar. Their relationship is relevant to Caesar's personal life, political relationships and his connections with the wider Mediterranean world."
+      },
+      {
+        term: "First Triumvirate",
+        category: "Significant events",
+        definition:
+          "An informal political alliance between Caesar, Pompey and Crassus. The alliance helped Caesar gain political power and illustrates the importance of personal relationships and political cooperation in the late Republic."
+      },
+      {
+        term: "Consulship",
+        category: "Significant events",
+        definition:
+          "The highest ordinary magistracy of the Roman Republic. Caesar's consulship was a major step in his political career and allowed him to pursue important political and legislative goals."
+      },
+      {
+        term: "Gallic Wars",
+        category: "Significant events",
+        definition:
+          "Caesar's campaigns in Gaul. The wars increased his military reputation, wealth and political influence while also providing material for his Commentarii and self-depiction."
+      },
+      {
+        term: "Crossing the Rubicon",
+        category: "Significant events",
+        definition:
+          "Caesar's crossing of the Rubicon River with his army in 49 BCE. This action marked a decisive challenge to the authority of the Roman Senate and contributed directly to the Civil War."
+      },
+      {
+        term: "Civil War",
+        category: "Significant events",
+        definition:
+          "The conflict between Caesar and his opponents, including Pompey and supporters of the Senate. The Civil War was a major turning point in Caesar's acquisition of personal power."
+      },
+      {
+        term: "Dictator",
+        category: "Significant events",
+        definition:
+          "A Roman office originally intended as an extraordinary temporary magistracy during emergencies. Caesar's repeated appointments as dictator were significant in the development of his personal power."
+      },
+      {
+        term: "Dictator perpetuo",
+        category: "Significant events",
+        definition:
+          "A title meaning 'dictator in perpetuity' or 'dictator for life'. Caesar's appointment to this position symbolised the concentration of unprecedented personal authority and contributed to concerns about his ambitions."
+      },
+      {
+        term: "Caesar's assassination",
+        category: "Death and aftermath",
+        definition:
+          "Caesar was assassinated on the Ides of March, 44 BCE, by a group of conspirators. The assassination can be analysed in relation to the conspirators' motives, concerns about Caesar's power and the political context of the late Republic."
+      },
+      {
+        term: "Conspirators",
+        category: "Death and aftermath",
+        definition:
+          "The group of Roman senators involved in the plot to assassinate Caesar. Their motives included concerns about Caesar's power, political authority and the future of the Republic, although individual motives varied."
+      },
+      {
+        term: "Immediate aftermath",
+        category: "Death and aftermath",
+        definition:
+          "The events and reactions directly following Caesar's assassination. These included political uncertainty, public reaction and struggles over the future of Roman leadership."
+      },
+      {
+        term: "Short-term consequences",
+        category: "Death and aftermath",
+        definition:
+          "The immediate political and social effects of an event. Caesar's death contributed to further political conflict and ultimately to the collapse of the Republican system."
+      },
+      {
+        term: "Judgment",
+        category: "Historical interpretations",
+        definition:
+          "An evidence-based conclusion about a historical personality or issue. A judgment about Caesar should be supported by relevant evidence and acknowledge complexity, competing perspectives and limitations of the sources."
+      },
+      {
+        term: "Contemporary judgment",
+        category: "Historical interpretations",
+        definition:
+          "An evaluation or opinion about Caesar expressed by an individual living during his lifetime. Cicero's writings are an important source for analysing contemporary perspectives."
+      },
+      {
+        term: "Posthumous judgment",
+        category: "Historical interpretations",
+        definition:
+          "An evaluation of Caesar made after his death. Later writers, historians, images and films have contributed to changing interpretations and depictions of Caesar."
+      }
+    ];
+
+    const glossaryList = document.getElementById("glossaryList");
+    const searchForm = document.getElementById("searchForm");
+    const searchInput = document.getElementById("searchInput");
+    const clearButton = document.getElementById("clearButton");
+    const resultCount = document.getElementById("resultCount");
+    const noResults = document.getElementById("noResults");
+
+    function renderGlossary(terms) {
+      glossaryList.innerHTML = "";
+
+      terms.forEach((item) => {
+        const col = document.createElement("div");
+        col.className = "col-12 col-md-6";
+
+        col.innerHTML = `
+          <div class="card glossary-card h-100 border-0 shadow-sm">
+            <details>
+              <summary>
+                <span class="term-category text-muted d-block mb-1">
+                  ${item.category}
+                </span>
+                ${item.term}
+              </summary>
+              <div class="p-3 text-secondary">
+                ${item.definition}
+              </div>
+            </details>
+          </div>
+        `;
+
+        glossaryList.appendChild(col);
+      });
+
+      resultCount.textContent =
+        `${terms.length} term${terms.length === 1 ? "" : "s"} displayed`;
+
+      noResults.style.display = terms.length === 0 ? "block" : "none";
+    }
+
+    function filterGlossary() {
+      const query = searchInput.value.trim().toLowerCase();
+
+      const filteredTerms = glossaryTerms.filter((item) => {
+        const searchableText =
+          `${item.term} ${item.category} ${item.definition}`.toLowerCase();
+
+        return searchableText.includes(query);
+      });
+
+      renderGlossary(filteredTerms);
+    }
+
+    searchForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      filterGlossary();
+    });
+
+    searchInput.addEventListener("input", filterGlossary);
+
+    clearButton.addEventListener("click", () => {
+      searchInput.value = "";
+      filterGlossary();
+      searchInput.focus();
+    });
+
+    renderGlossary(glossaryTerms);
+  </script>
+</body>
+</html>
